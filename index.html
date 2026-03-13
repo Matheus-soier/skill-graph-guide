@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Graphs — Claude Code + Obsidian | @eusoier</title>
+<meta name="description" content="Guia completo para construir Skill Graphs: redes de conhecimento navegaveis por agentes AI usando Claude Code + Obsidian. Do conceito a implementacao.">
+<meta property="og:title" content="Skill Graphs — Claude Code + Obsidian">
+<meta property="og:description" content="Skills sao instrucoes. Skill Graphs sao dominios inteiros. Aprenda a construir redes de conhecimento que agentes AI navegam sozinhos.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07080C;
+  --bg-card:rgba(14,17,26,0.7);
+  --border:rgba(0,255,170,0.12);
+  --accent:#00FFAA;
+  --accent-dim:rgba(0,255,170,0.15);
+  --accent-glow:rgba(0,255,170,0.4);
+  --cyan:#00D4FF;
+  --magenta:#FF00AA;
+  --purple:#A855F7;
+  --text:#E0E6F0;
+  --text-dim:#7A8599;
+  --code-bg:rgba(0,255,170,0.06);
+  --warning:#FFB800;
+  --step-line:rgba(0,255,170,0.08);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,170,0.015) 2px,rgba(0,255,170,0.015) 4px);
+  pointer-events:none;z-index:9999;
+}
+body::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background-image:linear-gradient(rgba(0,255,170,0.03) 1px, transparent 1px),linear-gradient(90deg, rgba(0,255,170,0.03) 1px, transparent 1px);
+  background-size:60px 60px;pointer-events:none;z-index:0;
+}
+.container{max-width:860px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.hero{padding:80px 0 60px;text-align:center;position:relative}
+.hero-badge{display:inline-block;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent);border:1px solid var(--border);padding:8px 20px;border-radius:2px;background:var(--accent-dim);margin-bottom:32px;animation:pulse-border 3s ease-in-out infinite}
+@keyframes pulse-border{0%,100%{border-color:rgba(0,255,170,0.12)}50%{border-color:rgba(0,255,170,0.4)}}
+.hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;line-height:1.15;color:#fff;margin-bottom:20px;letter-spacing:-0.5px}
+.hero h1 .accent{color:var(--accent)}.hero h1 .cyan{color:var(--cyan)}.hero h1 .purple{color:var(--purple)}
+.hero-sub{font-size:15px;color:var(--text-dim);max-width:640px;margin:0 auto 40px;font-weight:300;line-height:1.8}
+.hero-terminal{background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:8px;padding:20px 24px;text-align:left;max-width:680px;margin:0 auto;position:relative;overflow:hidden}
+.hero-terminal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.terminal-dots{display:flex;gap:6px;margin-bottom:14px}
+.terminal-dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.1)}
+.terminal-dots span:first-child{background:#FF5F57}.terminal-dots span:nth-child(2){background:#FFBD2E}.terminal-dots span:last-child{background:#28CA41}
+.terminal-prompt{color:var(--text-dim);font-size:13px;margin-bottom:6px}.terminal-prompt .cmd{color:var(--accent)}
+.terminal-output{color:var(--cyan);font-size:13px;opacity:0.8;margin-bottom:4px}
+.nav-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 0 60px}
+.nav-pill{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);border:1px solid rgba(255,255,255,0.08);padding:8px 16px;border-radius:2px;text-decoration:none;transition:all .25s}
+.nav-pill:hover,.nav-pill:focus{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
+.step{position:relative;padding:0 0 64px}
+.step::before{content:'';position:absolute;left:24px;top:56px;bottom:0;width:1px;background:linear-gradient(180deg,var(--accent) 0%,transparent 100%);opacity:0.15}
+.step:last-of-type::before{display:none}
+.step-header{display:flex;align-items:flex-start;gap:20px;margin-bottom:28px}
+.step-number{flex-shrink:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:16px;font-weight:800;color:var(--bg);background:var(--accent);border-radius:4px;position:relative;z-index:2}
+.step-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,1.4rem);font-weight:700;color:#fff;line-height:1.3;padding-top:8px}
+.step-content{margin-left:68px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:24px 28px;margin-bottom:16px;backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.card h3{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.card p{font-size:14px;color:var(--text);margin-bottom:12px;font-weight:300}.card p:last-child{margin-bottom:0}
+.substep{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.substep-num{flex-shrink:0;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-dim);width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:3px;margin-top:2px}
+.substep-text{font-size:14px;font-weight:300;color:var(--text);line-height:1.7}
+.substep-text strong{font-weight:600;color:#fff}
+.substep-text code{background:var(--code-bg);border:1px solid var(--border);padding:2px 7px;border-radius:3px;font-size:12.5px;color:var(--accent);font-family:'JetBrains Mono',monospace}
+.substep-text a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(0,212,255,0.3);transition:border-color .2s}
+.substep-text a:hover{border-color:var(--cyan)}
+.code-block{background:rgba(0,0,0,0.55);border:1px solid var(--border);border-radius:6px;padding:20px 24px;margin:16px 0;overflow-x:auto;position:relative}
+.code-block::before{content:attr(data-label);position:absolute;top:0;right:0;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);background:rgba(0,255,170,0.06);border-left:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px 12px;border-radius:0 6px 0 4px}
+.code-block code{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;color:var(--text);white-space:pre}
+.code-block code .comment{color:var(--text-dim)}.code-block code .string{color:var(--cyan)}.code-block code .key{color:var(--accent)}.code-block code .val{color:var(--magenta)}.code-block code .link{color:var(--purple)}
+.alert{background:rgba(255,184,0,0.06);border:1px solid rgba(255,184,0,0.2);border-left:3px solid var(--warning);border-radius:6px;padding:16px 20px;margin:16px 0;font-size:13px;color:var(--text);font-weight:300}
+.alert strong{color:var(--warning);font-weight:600}
+.alert-info{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-left:3px solid var(--cyan)}
+.alert-info strong{color:var(--cyan)}
+.alert-purple{background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.15);border-left:3px solid var(--purple)}
+.alert-purple strong{color:var(--purple)}
+
+/* graph visualization */
+.graph-visual{position:relative;width:100%;height:320px;margin:24px 0;border:1px solid var(--border);border-radius:8px;background:rgba(0,0,0,0.3);overflow:hidden}
+.graph-visual canvas{width:100%;height:100%}
+.graph-node{position:absolute;padding:8px 14px;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:1px;border-radius:4px;white-space:nowrap;text-transform:uppercase;cursor:default;transition:all .3s}
+.graph-node.index{background:var(--accent);color:var(--bg);font-size:11px;z-index:3}
+.graph-node.moc{background:rgba(168,85,247,0.2);color:var(--purple);border:1px solid rgba(168,85,247,0.3);z-index:2}
+.graph-node.skill{background:var(--accent-dim);color:var(--accent);border:1px solid var(--border);z-index:1}
+.graph-node:hover{transform:scale(1.1);z-index:10}
+.graph-edge{position:absolute;height:1px;transform-origin:left center;z-index:0}
+.graph-edge .line{width:100%;height:1px;background:linear-gradient(90deg,var(--accent),rgba(168,85,247,0.5))}
+
+/* comparison table */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.compare-col{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px 24px;position:relative;overflow:hidden}
+.compare-col::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.compare-col h4{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.compare-col.old h4{color:var(--text-dim)}
+.compare-col.new h4{color:var(--accent)}
+.compare-col ul{list-style:none;padding:0}
+.compare-col ul li{font-size:13px;font-weight:300;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text)}
+.compare-col ul li:last-child{border:none}
+.compare-col.old ul li::before{content:'- ';color:var(--text-dim)}
+.compare-col.new ul li::before{content:'+ ';color:var(--accent)}
+
+/* tree */
+.tree{font-size:13px;font-weight:300;line-height:2;color:var(--text-dim)}
+.tree .folder{color:var(--cyan)}.tree .file{color:var(--text)}.tree .index-file{color:var(--accent);font-weight:500}.tree .moc-file{color:var(--purple);font-weight:400}
+
+.cta-section{text-align:center;padding:80px 0 100px;position:relative}
+.cta-section::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.cta-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:800;color:#fff;margin-bottom:16px;line-height:1.2}
+.cta-desc{font-size:15px;color:var(--text-dim);max-width:560px;margin:0 auto 36px;font-weight:300;line-height:1.7}
+.cta-btn{display:inline-flex;align-items:center;gap:10px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:16px 40px;border-radius:4px;text-decoration:none;transition:all .3s;position:relative;overflow:hidden}
+.cta-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transition:left .5s}
+.cta-btn:hover::before{left:100%}.cta-btn:hover{box-shadow:0 0 30px var(--accent-glow);transform:translateY(-2px)}
+.cta-handle{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text-dim);margin-top:20px}
+.cta-handle a{color:var(--accent);text-decoration:none}
+.footer{text-align:center;padding:40px 0;border-top:1px solid rgba(255,255,255,0.04);font-size:12px;color:var(--text-dim);font-weight:300}
+.footer a{color:var(--accent);text-decoration:none}
+@media(max-width:640px){.hero{padding:60px 0 40px}.step-content{margin-left:0;margin-top:16px}.step-header{flex-direction:column;gap:12px}.step::before{display:none}.card{padding:20px}.code-block{padding:16px}.code-block code{font-size:11.5px}.nav-pills{gap:6px}.nav-pill{font-size:9px;padding:6px 12px}.compare-grid{grid-template-columns:1fr}.graph-visual{height:240px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">Skill Graphs &mdash; Guia Completo</div>
+    <h1><span class="accent">Claude Code</span> + <span class="purple">Obsidian</span><br><span class="cyan">Skill Graphs</span></h1>
+    <p class="hero-sub">Skills sao instrucoes. Skill Graphs sao dominios inteiros.<br>Redes de conhecimento que agentes AI navegam sozinhos, puxando exatamente o que precisam.</p>
+    <div class="hero-terminal">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-prompt"><span class="cmd">$</span> claude "analisa o caso desse paciente usando o protocolo de avaliacao"</div>
+      <div class="terminal-output">&#9656; Lendo index.md &rarr; seguindo [[avaliacao-clinica]] &rarr; [[diagnostico-diferencial]]</div>
+      <div class="terminal-output">&#9656; Cruzando com [[protocolos-tratamento]] &rarr; [[contraindicacoes]]</div>
+      <div class="terminal-output">&#9656; 4 nodes carregados | 12 wikilinks navegados | resposta gerada com dominio completo</div>
+    </div>
+  </section>
+
+  <!-- NAV -->
+  <nav class="nav-pills">
+    <a href="#step1" class="nav-pill">01 &mdash; O Conceito</a>
+    <a href="#step2" class="nav-pill">02 &mdash; Anatomia</a>
+    <a href="#step3" class="nav-pill">03 &mdash; Obsidian Setup</a>
+    <a href="#step4" class="nav-pill">04 &mdash; Construir o Grafo</a>
+    <a href="#step5" class="nav-pill">05 &mdash; Claude Code</a>
+    <a href="#step6" class="nav-pill">06 &mdash; Exemplos Reais</a>
+  </nav>
+
+  <!-- STEP 01 -->
+  <section class="step" id="step1">
+    <div class="step-header">
+      <div class="step-number">01</div>
+      <h2 class="step-title">O que sao Skill Graphs (e por que uma skill sozinha nao basta)</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>O Problema</h3>
+        <p>Hoje, a maioria das people escrevem skills como arquivos isolados. Uma skill pra resumir. Outra pra code review. Um arquivo, uma capacidade.</p>
+        <p>Funciona pra tarefas simples. Mas <strong>profundidade real de dominio</strong> exige algo diferente.</p>
+        <p>Imagine uma skill de terapia que precisa de CBT, teoria do apego, escuta ativa, regulacao emocional &mdash; tudo interconectado. Ou uma skill juridica com contratos, compliance, jurisdicoes e precedentes encadeados.</p>
+        <p><strong>Um unico arquivo nao segura isso.</strong></p>
+      </div>
+      <div class="card">
+        <h3>A Solucao: Skill Graphs</h3>
+        <p>Um Skill Graph e uma <strong>rede de skill files conectados por wikilinks</strong>.</p>
+        <p>Em vez de um arquivo gigante, voce tem <strong>muitas pecas pequenas e composiveis</strong> que se referenciam mutuamente. Cada arquivo e um pensamento completo, tecnica ou skill. Os <code>[[wikilinks]]</code> entre eles criam um grafo navegavel.</p>
+        <p>O agente le o indice, entende o terreno, e segue apenas os caminhos relevantes pra conversa atual.</p>
+      </div>
+
+      <!-- Comparison -->
+      <div class="compare-grid">
+        <div class="compare-col old">
+          <h4>Skill Tradicional</h4>
+          <ul>
+            <li>1 arquivo, 1 capacidade</li>
+            <li>Contexto injetado por completo</li>
+            <li>Escala limitada pelo context window</li>
+            <li>Sem relacoes entre conceitos</li>
+            <li>Agente segue instrucoes</li>
+          </ul>
+        </div>
+        <div class="compare-col new">
+          <h4>Skill Graph</h4>
+          <ul>
+            <li>N arquivos, dominio inteiro</li>
+            <li>Progressive disclosure sob demanda</li>
+            <li>Escala ilimitada (grafo cresce)</li>
+            <li>Wikilinks conectam tudo</li>
+            <li>Agente entende o dominio</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="alert-info alert"><strong>Insight:</strong> O Skill Graph aplica o mesmo padrao de skill discovery recursivamente. Cada node tem YAML descritivo, cada wikilink carrega significado na prosa, e o agente faz progressive disclosure: index &rarr; descriptions &rarr; links &rarr; sections &rarr; conteudo completo. A maioria das decisoes acontece antes de ler qualquer arquivo inteiro.</div>
+    </div>
+  </section>
+
+  <!-- STEP 02 -->
+  <section class="step" id="step2">
+    <div class="step-header">
+      <div class="step-number">02</div>
+      <h2 class="step-title">Anatomia de um Skill Graph</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>Os Primitivos</h3>
+        <p>Voce ja tem tudo que precisa. Nao precisa inventar nada:</p>
+        <p><strong style="color:var(--accent)">Wikilinks</strong> &mdash; <code>[[links]]</code> escritos como prosa em sentencas, carregando significado (nao so referencia)</p>
+        <p><strong style="color:var(--cyan)">YAML frontmatter</strong> &mdash; descriptions no topo de cada arquivo para scan rapido sem ler o conteudo</p>
+        <p><strong style="color:var(--purple)">MOCs (Maps of Content)</strong> &mdash; organizam clusters de skills relacionadas em sub-topicos navegaveis</p>
+        <p><strong style="color:var(--warning)">Links recursivos</strong> &mdash; skills linkam pra skills que linkam pra skills, tao profundo quanto o dominio exigir</p>
+      </div>
+
+      <div class="card">
+        <h3>Estrutura de Pastas</h3>
+        <div class="tree">
+<code>skill-graph/
+  <span class="index-file">index.md</span>              &larr; entry point (o agente comeca aqui)
+  <span class="moc-file">moc-topico-a.md</span>         &larr; MOC: mapa de sub-topico
+  <span class="moc-file">moc-topico-b.md</span>         &larr; MOC: outro sub-topico
+  <span class="file">conceito-01.md</span>          &larr; node: claim/skill individual
+  <span class="file">conceito-02.md</span>          &larr; node: outro conceito
+  <span class="file">tecnica-01.md</span>           &larr; node: tecnica especifica
+  <span class="file">framework-01.md</span>         &larr; node: framework aplicavel
+  <span class="file">...</span>                     &larr; quantos nodes o dominio precisar</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>O Index File (Entry Point)</h3>
+        <p>O index <strong>nao e uma lookup table</strong> &mdash; e um ponto de entrada que direciona atencao. O agente le, entende a paisagem, e segue os links relevantes.</p>
+      </div>
+      <div class="code-block" data-label="index.md">
+<code><span class="comment">---</span>
+<span class="key">name</span>: <span class="string">odontologia-avancada</span>
+<span class="key">description</span>: <span class="string">Skill graph completo sobre protocolos odontologicos avancados</span>
+<span class="comment">---</span>
+
+<span class="comment"># Odontologia Avancada</span>
+
+Protocolos clinicos para procedimentos de alta complexidade.
+
+<span class="key">## Sinteses</span>
+
+Argumentos sobre como as pecas se conectam:
+
+- <span class="link">[[protocolo-implante-carga-imediata]]</span> &mdash; quando indicar, contraindicacoes, fluxo cirurgico
+- <span class="link">[[lentes-vs-facetas-decisao-clinica]]</span> &mdash; arvore de decisao baseada em evidencia
+
+<span class="key">## Topic MOCs</span>
+
+- <span class="link">[[moc-implantodontia]]</span> &mdash; implantes, enxertos, carga imediata, protocolos
+- <span class="link">[[moc-estetica-dental]]</span> &mdash; lentes, facetas, clareamento, harmonizacao
+- <span class="link">[[moc-endodontia]]</span> &mdash; canais, retratamento, microscopico
+
+<span class="key">## Cross-Domain Claims</span>
+
+- <span class="link">[[ansiedade-odontologica-impacta-resultado-clinico]]</span> &mdash; dominio psicologico cruzando com clinico</code>
+      </div>
+
+      <div class="card">
+        <h3>Um Node (Skill Individual)</h3>
+        <p>Cada node e uma <strong>claim/metodologia standalone</strong>. Autonomo, mas conectado.</p>
+      </div>
+      <div class="code-block" data-label="protocolo-implante-carga-imediata.md">
+<code><span class="comment">---</span>
+<span class="key">name</span>: <span class="string">protocolo-implante-carga-imediata</span>
+<span class="key">description</span>: <span class="string">Indicacoes, contraindicacoes e fluxo do protocolo de carga imediata sobre implantes</span>
+<span class="comment">---</span>
+
+<span class="comment"># Protocolo: Implante com Carga Imediata</span>
+
+A carga imediata permite instalar a protese no mesmo dia da cirurgia,
+desde que o <span class="link">[[torque-de-insercao]]</span> atinja no minimo 35 Ncm.
+
+Casos com <span class="link">[[enxerto-osseo-previo]]</span> exigem avaliacao adicional
+do volume e densidade &mdash; consultar o MOC de <span class="link">[[moc-implantodontia]]</span>
+para fluxo completo.
+
+<span class="key">## Contraindicacoes</span>
+
+Pacientes com <span class="link">[[bruxismo-severo]]</span> devem usar placa miorelaxante
+por 6 meses antes de considerar carga imediata.
+
+O <span class="link">[[planejamento-digital-3d]]</span> reduz risco cirurgico em 40%
+segundo os protocolos de <span class="link">[[cirurgia-guiada]]</span>.</code>
+      </div>
+
+      <div class="alert-purple alert"><strong>Observe:</strong> Os wikilinks estao dentro da prosa. Nao sao listas de referencia &mdash; sao parte do texto. Isso da ao agente contexto sobre <em>quando</em> e <em>por que</em> seguir cada link. Ele nao precisa ler o arquivo linkado pra saber se e relevante.</div>
+
+      <div class="card">
+        <h3>Um MOC (Map of Content)</h3>
+        <p>MOCs organizam sub-topicos quando o grafo cresce. Sao <strong>curadoria, nao hierarquia</strong>.</p>
+      </div>
+      <div class="code-block" data-label="moc-implantodontia.md">
+<code><span class="comment">---</span>
+<span class="key">name</span>: <span class="string">moc-implantodontia</span>
+<span class="key">description</span>: <span class="string">Mapa de conteudo: todos os nodes relacionados a implantodontia</span>
+<span class="comment">---</span>
+
+<span class="comment"># Implantodontia</span>
+
+<span class="key">## Protocolos Cirurgicos</span>
+- <span class="link">[[protocolo-implante-carga-imediata]]</span> &mdash; carga no dia, requisitos de torque
+- <span class="link">[[protocolo-implante-convencional]]</span> &mdash; 2 estagios, cicatrizacao 3-6 meses
+- <span class="link">[[cirurgia-guiada]]</span> &mdash; planejamento digital, reducao de risco
+
+<span class="key">## Pre-Operatorio</span>
+- <span class="link">[[enxerto-osseo-previo]]</span> &mdash; quando indicar, tipos de enxerto
+- <span class="link">[[planejamento-digital-3d]]</span> &mdash; tomografia, software, guia cirurgico
+- <span class="link">[[avaliacao-sistemica-pre-implante]]</span> &mdash; diabetes, bisfosfonatos, tabagismo
+
+<span class="key">## Complicacoes</span>
+- <span class="link">[[peri-implantite]]</span> &mdash; diagnostico, tratamento, prevencao
+- <span class="link">[[perda-ossea-peri-implantar]]</span> &mdash; fatores de risco, monitoramento</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 03 -->
+  <section class="step" id="step3">
+    <div class="step-header">
+      <div class="step-number">03</div>
+      <h2 class="step-title">Obsidian: Seu Editor de Grafos</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>Por que Obsidian</h3>
+        <p>Obsidian e o editor perfeito pra Skill Graphs porque ele <strong>ja fala a mesma lingua</strong>:</p>
+        <p><strong>Wikilinks nativos</strong> &mdash; <code>[[link]]</code> funciona out of the box, com autocomplete</p>
+        <p><strong>Graph View</strong> &mdash; visualizacao interativa do seu grafo em tempo real</p>
+        <p><strong>YAML frontmatter</strong> &mdash; suporte nativo com preview</p>
+        <p><strong>Backlinks</strong> &mdash; ve automaticamente quais nodes apontam pra cada arquivo</p>
+        <p><strong>Local-first</strong> &mdash; arquivos markdown puros no disco, sem lock-in</p>
+      </div>
+
+      <div class="card">
+        <h3>Setup Inicial</h3>
+        <div class="substep"><span class="substep-num">1</span><div class="substep-text">Instale o <a href="https://obsidian.md" target="_blank" rel="noopener">Obsidian</a> (gratuito, Mac/Win/Linux).</div></div>
+        <div class="substep"><span class="substep-num">2</span><div class="substep-text">Crie um novo vault apontando pra pasta do seu projeto:<br><code>File &rarr; Open Vault &rarr; Open folder as vault</code></div></div>
+        <div class="substep"><span class="substep-num">3</span><div class="substep-text">Aponte pra pasta onde vai ficar o skill graph, ex:<br><code>~/projects/meu-projeto/.claude/skills/</code><br>ou qualquer pasta que o Claude Code consiga ler.</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Configuracoes Recomendadas</h3>
+        <div class="substep"><span class="substep-num">4</span><div class="substep-text"><strong>Settings &rarr; Files & Links</strong>: ative <code>Use [[Wikilinks]]</code> (padrao).</div></div>
+        <div class="substep"><span class="substep-num">5</span><div class="substep-text"><strong>Settings &rarr; Files & Links</strong>: defina <code>New link format</code> como <strong>"Shortest path when possible"</strong>.</div></div>
+        <div class="substep"><span class="substep-num">6</span><div class="substep-text"><strong>Settings &rarr; Files & Links</strong>: ative <code>Automatically update internal links</code>.</div></div>
+        <div class="substep"><span class="substep-num">7</span><div class="substep-text"><strong>Core plugins</strong>: ative <strong>Graph View</strong>, <strong>Backlinks</strong>, <strong>Outgoing Links</strong>, <strong>Templates</strong>.</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Template pra Nodes</h3>
+        <p>Crie um template em <code>_templates/skill-node.md</code> pra padronizar cada node:</p>
+      </div>
+      <div class="code-block" data-label="_templates/skill-node.md">
+<code><span class="comment">---</span>
+<span class="key">name</span>: <span class="string">{{title}}</span>
+<span class="key">description</span>: <span class="string">[uma linha descrevendo este node]</span>
+<span class="key">type</span>: <span class="string">node</span>
+<span class="comment">---</span>
+
+# {{title}}
+
+[Conteudo principal aqui. Use <span class="link">[[wikilinks]]</span> inline
+quando referenciar outros conceitos do grafo.]
+
+## Quando usar
+
+[Contexto de aplicacao]
+
+## Relacoes
+
+[Conexoes com outros nodes, escritas como prosa]</code>
+      </div>
+
+      <div class="card">
+        <h3>Template pra MOCs</h3>
+      </div>
+      <div class="code-block" data-label="_templates/skill-moc.md">
+<code><span class="comment">---</span>
+<span class="key">name</span>: <span class="string">moc-{{topic}}</span>
+<span class="key">description</span>: <span class="string">Mapa de conteudo: [area do dominio]</span>
+<span class="key">type</span>: <span class="string">moc</span>
+<span class="comment">---</span>
+
+# {{topic}}
+
+## Sub-topico A
+- <span class="link">[[node-1]]</span> &mdash; descricao curta
+- <span class="link">[[node-2]]</span> &mdash; descricao curta
+
+## Sub-topico B
+- <span class="link">[[node-3]]</span> &mdash; descricao curta</code>
+      </div>
+
+      <div class="alert alert-info"><strong>Graph View:</strong> Use <code>Ctrl/Cmd + G</code> no Obsidian pra ver o grafo visual. Nodes com mais conexoes ficam maiores. MOCs viram hubs naturais. Voce <em>ve</em> a topologia do seu dominio.</div>
+    </div>
+  </section>
+
+  <!-- STEP 04 -->
+  <section class="step" id="step4">
+    <div class="step-header">
+      <div class="step-number">04</div>
+      <h2 class="step-title">Construindo seu Primeiro Skill Graph</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>Abordagem Top-Down</h3>
+        <p>Nao tente construir tudo de uma vez. Comece pelo index e va descendo:</p>
+        <div class="substep"><span class="substep-num">1</span><div class="substep-text"><strong>Index primeiro</strong> &mdash; liste os 3-5 grandes temas do seu dominio. Crie o <code>index.md</code> com wikilinks pra MOCs que ainda nao existem.</div></div>
+        <div class="substep"><span class="substep-num">2</span><div class="substep-text"><strong>MOCs em seguida</strong> &mdash; pra cada tema, crie o MOC listando os nodes que deveriam existir. Nao precisa escrever os nodes ainda.</div></div>
+        <div class="substep"><span class="substep-num">3</span><div class="substep-text"><strong>Nodes sob demanda</strong> &mdash; escreva os nodes conforme precisa deles. Cada node e um pensamento completo com wikilinks inline.</div></div>
+        <div class="substep"><span class="substep-num">4</span><div class="substep-text"><strong>Cross-links naturalmente</strong> &mdash; ao escrever um node, se mencionar um conceito que ja tem node, faca o <code>[[link]]</code>. Se nao tem, crie o link anyway (Obsidian mostra como "unresolved").</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Regras de Ouro</h3>
+        <p><strong style="color:var(--accent)">1 node = 1 ideia completa.</strong> Se precisa scroll muito, quebre em dois.</p>
+        <p><strong style="color:var(--cyan)">Wikilinks sao prosa, nao listas.</strong> Escreva <code>o [[torque-de-insercao]] deve atingir 35 Ncm</code>, nao uma lista de links no final.</p>
+        <p><strong style="color:var(--purple)">Descriptions sao pra scan.</strong> O YAML description deve ser suficiente pro agente decidir se precisa ler o arquivo inteiro.</p>
+        <p><strong style="color:var(--warning)">Nao force links.</strong> Links forcados criam ruido. Se nao e natural na prosa, nao linke.</p>
+      </div>
+
+      <div class="card">
+        <h3>Exemplo: Construindo um Graph de Marketing Digital</h3>
+      </div>
+      <div class="code-block" data-label="passo a passo mental">
+<code><span class="comment"># 1. Defina o dominio e os temas</span>
+<span class="string">Marketing Digital</span>
+  ├── Trafego Pago (Google Ads, Meta Ads)
+  ├── Copywriting (headlines, CTAs, storytelling)
+  ├── Analytics (metricas, atribuicao, funis)
+  └── Otimizacao (CRO, landing pages, testes A/B)
+
+<span class="comment"># 2. Crie o index.md com os MOCs</span>
+<span class="link">[[moc-trafego-pago]]</span>
+<span class="link">[[moc-copywriting]]</span>
+<span class="link">[[moc-analytics]]</span>
+<span class="link">[[moc-otimizacao]]</span>
+
+<span class="comment"># 3. Expanda cada MOC com nodes</span>
+moc-trafego-pago.md:
+  <span class="link">[[estrutura-campanha-google-search]]</span>
+  <span class="link">[[funil-meta-ads-tofu-mofu-bofu]]</span>
+  <span class="link">[[remarketing-dinamico]]</span>
+  <span class="link">[[bid-strategies-quando-usar-cada]]</span>
+
+<span class="comment"># 4. Escreva cada node como claim independente</span>
+<span class="comment"># com wikilinks inline na prosa</span></code>
+      </div>
+
+      <div class="card">
+        <h3>Usando o Claude Code pra Acelerar</h3>
+        <p>Voce pode pedir pro Claude Code construir o skill graph junto com voce:</p>
+      </div>
+      <div class="code-block" data-label="no terminal">
+<code><span class="comment"># Gerar a estrutura inicial</span>
+<span class="string">$ claude "cria um skill graph sobre [dominio] na pasta
+  .claude/skills/[nome-do-graph]/ com index.md,
+  3 MOCs e 10 nodes iniciais seguindo o padrao
+  de skill graphs com YAML frontmatter e wikilinks"</span>
+
+<span class="comment"># Expandir um node especifico</span>
+<span class="string">$ claude "expande o node [[bid-strategies]] com mais
+  profundidade, adicionando wikilinks pra conceitos
+  que devem virar novos nodes"</span>
+
+<span class="comment"># Identificar gaps no grafo</span>
+<span class="string">$ claude "analisa o skill graph em .claude/skills/marketing/
+  e identifica nodes faltando, links quebrados,
+  e areas do dominio nao cobertas"</span></code>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 05 -->
+  <section class="step" id="step5">
+    <div class="step-header">
+      <div class="step-number">05</div>
+      <h2 class="step-title">Conectando com o Claude Code</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>Onde colocar o Skill Graph</h3>
+        <p>O skill graph <strong>nao precisa viver em <code>.claude/skills/</code></strong>. A chave e ter um index file que diga ao agente o que existe e como navegar. Opcoes:</p>
+        <p><strong>Opcao A:</strong> <code>.claude/skills/meu-graph/</code> &mdash; o Claude Code descobre automaticamente</p>
+        <p><strong>Opcao B:</strong> qualquer pasta do projeto, referenciada no <code>CLAUDE.md</code></p>
+        <p><strong>Opcao C:</strong> vault do Obsidian separado, com caminho no <code>CLAUDE.md</code></p>
+      </div>
+
+      <div class="card">
+        <h3>Opcao A: Dentro de .claude/skills/ (recomendado)</h3>
+        <p>O Claude Code automaticamente le skills dessa pasta. Coloque o index e os nodes la:</p>
+      </div>
+      <div class="code-block" data-label="estrutura de pastas">
+<code><span class="folder">.claude/</span>
+  <span class="folder">skills/</span>
+    <span class="folder">marketing-graph/</span>
+      <span class="index-file">index.md</span>
+      <span class="moc-file">moc-trafego-pago.md</span>
+      <span class="moc-file">moc-copywriting.md</span>
+      <span class="file">bid-strategies.md</span>
+      <span class="file">funil-tofu-mofu-bofu.md</span>
+      <span class="file">remarketing-dinamico.md</span>
+      <span class="file">...</span></code>
+      </div>
+
+      <div class="card">
+        <h3>Opcao B: Referenciando no CLAUDE.md</h3>
+        <p>Se o grafo esta em outro lugar, adicione uma referencia no <code>CLAUDE.md</code>:</p>
+      </div>
+      <div class="code-block" data-label="CLAUDE.md">
+<code><span class="comment">## Skill Graphs Disponiveis</span>
+
+<span class="comment">### Marketing Digital</span>
+Skill graph de marketing digital com 45 nodes.
+Index: <span class="string">/Users/eu/obsidian/marketing/index.md</span>
+Navegue o index antes de responder perguntas sobre
+trafego pago, copywriting, analytics ou otimizacao.
+
+<span class="comment">### Protocolos Clinicos</span>
+Skill graph odontologico com 80 nodes.
+Index: <span class="string">/Users/eu/obsidian/odonto/index.md</span></code>
+      </div>
+
+      <div class="card">
+        <h3>Como o Agente Navega</h3>
+        <p>O fluxo de navegacao do agente segue <strong>progressive disclosure</strong>:</p>
+        <div class="substep"><span class="substep-num">1</span><div class="substep-text"><strong>Le o index</strong> &mdash; entende a paisagem do dominio (MOCs, sinteses, cross-links)</div></div>
+        <div class="substep"><span class="substep-num">2</span><div class="substep-text"><strong>Escaneia descriptions</strong> &mdash; YAML frontmatter dos MOCs/nodes relevantes</div></div>
+        <div class="substep"><span class="substep-num">3</span><div class="substep-text"><strong>Segue wikilinks relevantes</strong> &mdash; a prosa indica quando e por que seguir</div></div>
+        <div class="substep"><span class="substep-num">4</span><div class="substep-text"><strong>Le sections</strong> &mdash; de nodes especificos que importam pro contexto atual</div></div>
+        <div class="substep"><span class="substep-num">5</span><div class="substep-text"><strong>Carrega conteudo completo</strong> &mdash; so dos nodes que realmente precisa</div></div>
+      </div>
+      <div class="alert"><strong>Resultado:</strong> Em vez de injetar 10.000 tokens de contexto, o agente navega e carrega talvez 2.000 &mdash; exatamente os que importam. Menos ruido, mais precisao, mais espaco no context window.</div>
+
+      <div class="card">
+        <h3>Instrucao no CLAUDE.md pra Forcar Navegacao</h3>
+        <p>Adicione uma instrucao explicita pra garantir que o agente use o grafo:</p>
+      </div>
+      <div class="code-block" data-label="CLAUDE.md (adicionar)">
+<code><span class="comment">## Regras de Skill Graph</span>
+
+Antes de responder qualquer pergunta sobre [dominio],
+SEMPRE:
+1. Leia o index do skill graph em [caminho]/index.md
+2. Identifique os MOCs e nodes relevantes
+3. Navegue os wikilinks necessarios
+4. So entao formule a resposta
+
+Nao responda com conhecimento generico se existe
+um node especifico no grafo sobre o tema.</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 06 -->
+  <section class="step" id="step6">
+    <div class="step-header">
+      <div class="step-number">06</div>
+      <h2 class="step-title">Exemplos Reais de Skill Graphs</h2>
+    </div>
+    <div class="step-content">
+      <div class="card">
+        <h3>Trading &amp; Financas</h3>
+        <p>Risk management, market psychology, position sizing, technical analysis &mdash; cada peca linkada a conceitos relacionados. O agente cruza <code>[[gestao-de-risco]]</code> com <code>[[psicologia-de-mercado]]</code> quando analisa um trade.</p>
+        <p><strong>~60 nodes</strong> | 4 MOCs | Cross-domain: psicologia + matematica + mercado</p>
+      </div>
+
+      <div class="card">
+        <h3>Juridico &amp; Compliance</h3>
+        <p>Padroes de contrato, requisitos de compliance, especificidades jurisdicionais, cadeias de precedentes &mdash; tudo navegavel a partir de um ponto de entrada.</p>
+        <p><strong>~120 nodes</strong> | 7 MOCs | Cross-domain: legislacao + jurisprudencia + regulatorio</p>
+      </div>
+
+      <div class="card">
+        <h3>Onboarding de Empresa</h3>
+        <p>Estrutura organizacional, conhecimento de produto, processos, contexto cultural, landscape competitivo. Um novo dev navega tudo pelo terminal.</p>
+        <p><strong>~40 nodes</strong> | 5 MOCs | Cross-domain: cultura + tech stack + produto</p>
+      </div>
+
+      <div class="card">
+        <h3>Terapia &amp; Psicologia</h3>
+        <p>CBT, teoria do apego, escuta ativa, regulacao emocional, trauma-informed care. Cada framework linkado a tecnicas especificas e contraindicacoes.</p>
+        <p><strong>~90 nodes</strong> | 6 MOCs | Cross-domain: cognitivo + emocional + relacional</p>
+      </div>
+
+      <div class="card">
+        <h3>arscontexta: O Meta-Skill Graph</h3>
+        <p>O arscontexta e um skill graph que ensina a construir skill graphs. <strong>~250 arquivos</strong> de conhecimento estruturado sobre ciencia cognitiva, zettelkasten, teoria de grafos e arquitetura de agentes &mdash; cada peca linkada a outras, composivel, navegavel.</p>
+        <p>E a prova viva do conceito: um unico skill file nao poderia fazer isso. Mas um grafo de claims interconectadas sobre como construir conhecimento? Isso funciona.</p>
+      </div>
+
+      <div class="alert alert-info"><strong>Como comecar rapido:</strong><br>
+        <strong>1.</strong> Escolha UM dominio que voce domina<br>
+        <strong>2.</strong> Abra o Obsidian, crie a pasta do graph<br>
+        <strong>3.</strong> Escreva o <code>index.md</code> com 3-5 MOCs<br>
+        <strong>4.</strong> Crie 5-10 nodes iniciais com wikilinks na prosa<br>
+        <strong>5.</strong> Aponte o Claude Code pro graph via <code>CLAUDE.md</code> ou <code>.claude/skills/</code><br>
+        <strong>6.</strong> Teste: faca perguntas e veja o agente navegar<br>
+        <strong>7.</strong> Expanda o grafo conforme gaps aparecem
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2 class="cta-title">Skills sao instrucoes.<br>Skill Graphs sao dominios.</h2>
+    <p class="cta-desc">A diferenca entre um agente que segue instrucoes e um agente que entende um dominio e a estrutura do conhecimento que voce da pra ele.</p>
+    <a href="https://instagram.com/eusoier" target="_blank" rel="noopener" class="cta-btn">@eusoier &rarr;</a>
+    <div class="cta-handle"><a href="https://instagram.com/eusoier" target="_blank" rel="noopener">@eusoier</a></div>
+  </section>
+
+  <footer class="footer">
+    <p>Guia por <a href="https://instagram.com/eusoier" target="_blank" rel="noopener">@eusoier</a> &mdash; Conceito original: Skill Graphs by Heinrich (arscontexta)</p>
+  </footer>
+</div>
+</body>
+</html>
